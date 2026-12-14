@@ -1,5 +1,7 @@
 # RAG-NLI Pipeline
 
+![CI](https://github.com/ibtihel85/RAG-System/actions/workflows/ci.yml/badge.svg)
+
 A modular Retrieval-Augmented Generation (RAG) system evaluated with NLI-based faithfulness scoring, built on SQuAD v2. The project implements a full pipeline from document chunking through hybrid retrieval, cross-encoder reranking, LLM generation, and RAGAS-style evaluation — with careful attention to the failure modes that affect each stage.
 
 ---
@@ -65,6 +67,8 @@ A `cross-encoder/ms-marco-MiniLM-L-6-v2` cross-encoder reranks the top-50 hybrid
 | Faithfulness (NLI) | ~0.63 |
 | Answer Relevance | ~0.67 |
 
+> These numbers were produced before a fix to answer matching for short answers (word-boundary matching, so "in" no longer matches "interesting"). Context Precision may shift slightly on a re-run.
+>
 > Results vary slightly across runs due to dataset sampling. Scores reflect the `validation` split with `max_corpus_docs=6000, max_qa_samples=400`.
 
 ---
@@ -110,6 +114,7 @@ rag-nli-pipeline/
 │   └── fast_dev.yaml          # Quick dev config (no LLM, small corpus)
 ├── main.py                    # CLI entry point
 ├── requirements.txt
+├── .github/workflows/ci.yml   # lint + tests on every push
 └── .gitignore
 ```
 
@@ -192,3 +197,9 @@ Cosine similarity between a short answer ("1945") and a long question string is 
 - Answer Relevance is a heuristic, not a trained model. It works well for SQuAD-style factoid questions but would need revision for open-domain or multi-hop QA.
 - The pipeline evaluates on SQuAD v2 validation only. Generalisation to other domains (medical, legal, technical) has not been tested.
 - Retrieval pool sizes (150 candidates) and diversity thresholds (0.55) were tuned on this specific dataset and may need adjustment for other corpora.
+
+---
+
+## License
+
+MIT, see [LICENSE](LICENSE).
