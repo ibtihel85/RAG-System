@@ -132,10 +132,23 @@ class TestDiversityFilter:
             _make_doc(2, "Einstein developed relativity theory physics"),
         ]
         ranked = [(0, 1.0), (1, 0.9), (2, 0.8)]
-        result = diversity_filter(ranked, corpus, top_k=3, sim_threshold=0.9)
+        result = diversity_filter(ranked, corpus, top_k=2, sim_threshold=0.9)
         ids = [r[0] for r in result]
-        # Both 0 and 1 should NOT both appear
-        assert not (0 in ids and 1 in ids)
+        # The duplicate (1) is skipped in favour of the diverse doc (2)
+        assert ids == [0, 2]
+
+    def test_backfills_with_duplicates_when_pool_is_too_small(self):
+        from src.models.reranker import diversity_filter
+        corpus = [
+            _make_doc(0, "The cat sat on the mat the cat sat"),
+            _make_doc(1, "The cat sat on the mat the cat sat"),
+            _make_doc(2, "Einstein developed relativity theory physics"),
+        ]
+        ranked = [(0, 1.0), (1, 0.9), (2, 0.8)]
+        result = diversity_filter(ranked, corpus, top_k=3, sim_threshold=0.9)
+        # Only two diverse docs exist, so the duplicate is back-filled last
+        # to keep exactly top_k results.
+        assert [r[0] for r in result] == [0, 2, 1]
 
     def test_keeps_diverse_docs(self):
         from src.models.reranker import diversity_filter

@@ -121,12 +121,14 @@ def _body_contains_answer(doc_body: str, gold_answers: List[str]) -> bool:
         ans_norm = ans.strip().lower()
         if not ans_norm:
             continue
-        if ans_norm in body_lower:
-            return True
         if len(ans_norm.split()) <= 3:
+            # Short answers ("in", "1945") must match on word boundaries,
+            # otherwise "in" would match inside "interesting".
             pattern = r"\b" + re.escape(ans_norm) + r"\b"
             if re.search(pattern, body_lower):
                 return True
+        elif ans_norm in body_lower:
+            return True
         if token_f1(ans, doc_body) >= 0.45:
             return True
     return False
